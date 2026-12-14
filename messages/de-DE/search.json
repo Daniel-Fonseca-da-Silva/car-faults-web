@@ -8,6 +8,8 @@
     "makeNoResults": "Keine passende Marke. Der eingegebene Name wird verwendet.",
     "model": "Modell",
     "modelPlaceholder": "z. B. Golf",
+    "name": "Name",
+    "namePlaceholder": "z. B. Polo 6N1",
     "year": "Baujahr",
     "yearPlaceholder": "z. B. 2018",
     "engine": "Motor",

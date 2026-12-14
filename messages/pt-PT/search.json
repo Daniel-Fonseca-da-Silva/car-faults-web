@@ -8,6 +8,8 @@
     "makeNoResults": "Sem marcas correspondentes. Usamos o texto que escreveste.",
     "model": "Modelo",
     "modelPlaceholder": "ex.: Golf",
+    "name": "Nome",
+    "namePlaceholder": "ex.: Polo 6N1",
     "year": "Ano",
     "yearPlaceholder": "ex.: 2018",
     "engine": "Motor",

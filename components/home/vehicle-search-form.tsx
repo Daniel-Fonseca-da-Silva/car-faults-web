@@ -5,6 +5,8 @@ import { motion, useReducedMotion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 
+import { useSessionStringState } from "@/hooks/use-session-string-state";
+
 import { TurnstileWidget } from "@/components/security/turnstile-widget";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -86,12 +88,15 @@ export function VehicleSearchForm({ isDatabaseUp }: VehicleSearchFormProps) {
   const router = useRouter();
   const locale = useLocale();
 
-  const [make, setMake] = useState("");
-  const [model, setModel] = useState("");
-  const [year, setYear] = useState("");
-  const [engine, setEngine] = useState("");
-  const [fuel, setFuel] = useState("");
-  const [doors, setDoors] = useState("");
+  // Field values are kept in sessionStorage so switching the site language
+  // (which remounts this form) does not wipe what the user typed.
+  const [make, setMake] = useSessionStringState("vehicle-search:make");
+  const [model, setModel] = useSessionStringState("vehicle-search:model");
+  const [name, setName] = useSessionStringState("vehicle-search:name");
+  const [year, setYear] = useSessionStringState("vehicle-search:year");
+  const [engine, setEngine] = useSessionStringState("vehicle-search:engine");
+  const [fuel, setFuel] = useSessionStringState("vehicle-search:fuel");
+  const [doors, setDoors] = useSessionStringState("vehicle-search:doors");
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
   const [yearRangeError, setYearRangeError] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -126,6 +131,24 @@ export function VehicleSearchForm({ isDatabaseUp }: VehicleSearchFormProps) {
     });
   }
 
+  // Called only after a successful lookup: clears what was typed (and the
+  // stored copy, since each setter writes to sessionStorage) so the form is
+  // empty when the user comes back to it.
+  function clearFormFields() {
+    setMake("");
+    setModel("");
+    setName("");
+    setYear("");
+    setEngine("");
+    setFuel("");
+    setDoors("");
+    setInvalidFields(new Set());
+    setYearRangeError(false);
+    setShowCaptchaError(false);
+    setSearchErrorKey(null);
+    resetWidget();
+  }
+
   async function submitFullSearch() {
     if (!turnstileToken) return;
 
@@ -140,6 +163,7 @@ export function VehicleSearchForm({ isDatabaseUp }: VehicleSearchFormProps) {
         body: JSON.stringify({
           brand: make.trim(),
           model: model.trim(),
+          name: name.trim() || undefined,
           year: Number(year.trim()),
           engine: effectiveEngine,
           fuelType: fuel,
@@ -169,6 +193,7 @@ export function VehicleSearchForm({ isDatabaseUp }: VehicleSearchFormProps) {
       }
 
       const { href } = (await response.json()) as { href: string };
+      clearFormFields();
       router.push(href);
     } catch {
       setSearchErrorKey("searchUnavailable");
@@ -278,6 +303,26 @@ export function VehicleSearchForm({ isDatabaseUp }: VehicleSearchFormProps) {
                   className="h-11"
                 />
                 {invalidFields.has("model") && (
+                  <FieldError>{t("errors.required")}</FieldError>
+                )}
+              </Field>
+
+              <Field data-invalid={invalidFields.has("name")}>
+                <FieldLabel htmlFor="vehicle-name">
+                  {t("fields.name")}
+                </FieldLabel>
+                <Input
+                  id="vehicle-name"
+                  name="name"
+                  value={name}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    clearFieldError("name", event.target.value);
+                  }}
+                  placeholder={t("fields.namePlaceholder")}
+                  className="h-11"
+                />
+                {invalidFields.has("name") && (
                   <FieldError>{t("errors.required")}</FieldError>
                 )}
               </Field>

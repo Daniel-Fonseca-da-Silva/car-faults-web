@@ -8,6 +8,8 @@
     "makeNoResults": "No matching make. Your typed name will be used.",
     "model": "Model",
     "modelPlaceholder": "e.g. Golf",
+    "name": "Name",
+    "namePlaceholder": "e.g. Polo 6N1",
     "year": "Year",
     "yearPlaceholder": "e.g. 2018",
     "engine": "Engine",

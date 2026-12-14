@@ -33,6 +33,8 @@ jest.mock("next-intl", () => ({
       "fields.makeNoResults": "No matching make. Your typed name will be used.",
       "fields.model": "Model",
       "fields.modelPlaceholder": "e.g. Golf",
+      "fields.name": "Name",
+      "fields.namePlaceholder": "e.g. Polo 6N1",
       "fields.year": "Year",
       "fields.yearPlaceholder": "e.g. 2018",
       "fields.engine": "Engine",
@@ -140,6 +142,7 @@ async function fillFullSearchFields(
   options: {
     make?: string;
     model?: string;
+    name?: string;
     year?: string;
     engine?: string;
     fuel?: string;
@@ -149,6 +152,7 @@ async function fillFullSearchFields(
   const {
     make = "Volkswagen",
     model = "Golf",
+    name = "Polo 6N1",
     year = "2018",
     engine = "2.0",
     fuel = "diesel",
@@ -157,6 +161,7 @@ async function fillFullSearchFields(
 
   await chooseMake(user, make);
   await user.type(labelledControl("Model"), model);
+  await user.type(labelledControl("Name"), name);
   await user.type(labelledControl("Year"), year);
   await user.selectOptions(labelledControl("Fuel"), fuel);
   if (fuel !== "electric") {
@@ -178,6 +183,22 @@ describe("VehicleSearchForm", () => {
     turnstileOnError = undefined;
     fetchMock = jest.fn();
     global.fetch = fetchMock as unknown as typeof fetch;
+    window.sessionStorage.clear();
+  });
+
+  it("keeps typed values when the form remounts after a locale change", async () => {
+    const user = createUser();
+    const { unmount } = render(<VehicleSearchForm isDatabaseUp={true} />);
+
+    await user.type(labelledControl("Model"), "Golf");
+    await user.type(labelledControl("Name"), "Polo 6N1");
+    unmount();
+
+    mockLocale = "pt-BR";
+    render(<VehicleSearchForm isDatabaseUp={true} />);
+
+    expect(await screen.findByDisplayValue("Golf")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Polo 6N1")).toBeInTheDocument();
   });
 
   it("shows the active status badge when the database is up", () => {
@@ -271,6 +292,7 @@ describe("VehicleSearchForm", () => {
           body: JSON.stringify({
             brand: "Volkswagen",
             model: "Golf",
+            name: "Polo 6N1",
             year: 2018,
             engine: "2.0",
             fuelType: "diesel",
@@ -311,6 +333,7 @@ describe("VehicleSearchForm", () => {
           body: JSON.stringify({
             brand: "Volkswagen",
             model: "Golf",
+            name: "Polo 6N1",
             year: 2018,
             engine: "2.0",
             fuelType: "diesel",
@@ -610,6 +633,7 @@ describe("VehicleSearchForm", () => {
 
     await chooseMake(user, "Volkswagen");
     await user.type(labelledControl("Model"), "Golf");
+    await user.type(labelledControl("Name"), "Polo 6N1");
     await user.type(labelledControl("Year"), "2018");
     await user.click(screen.getByRole("button", { name: "Search faults" }));
 
@@ -731,6 +755,7 @@ describe("VehicleSearchForm", () => {
           body: JSON.stringify({
             brand: "Tesla",
             model: "Model 3",
+            name: "Polo 6N1",
             year: 2022,
             engine: "electric",
             fuelType: "electric",
@@ -755,6 +780,7 @@ describe("VehicleSearchForm", () => {
 
     await chooseMake(user, "Volkswagen");
     await user.type(labelledControl("Model"), "Golf");
+    await user.type(labelledControl("Name"), "Polo 6N1");
     await user.type(labelledControl("Year"), "2018");
     await user.selectOptions(labelledControl("Fuel"), "diesel");
     await user.click(screen.getByRole("button", { name: "Search faults" }));

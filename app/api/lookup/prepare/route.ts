@@ -7,6 +7,7 @@ import type { LookupLanguage } from "@/lib/lookup/map-lookup-language";
 interface PrepareLookupBody {
   brand?: string;
   model?: string;
+  name?: string;
   year?: number;
   engine?: string;
   fuelType?: string;
@@ -17,7 +18,7 @@ interface PrepareLookupBody {
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const body = (await request.json()) as PrepareLookupBody;
-  const { brand, model, year, engine, fuelType, doors, language, turnstileToken } =
+  const { brand, model, name, year, engine, fuelType, doors, language, turnstileToken } =
     body;
 
   if (!brand || !model || !year || !engine || !fuelType) {
@@ -34,6 +35,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const query = new URLSearchParams({
     brand,
     model,
+    ...(name ? { name } : {}),
     year: String(year),
     engine,
     fuelType,

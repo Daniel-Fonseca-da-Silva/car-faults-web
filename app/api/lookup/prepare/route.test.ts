@@ -23,6 +23,7 @@ function buildRequest(body: unknown): NextRequest {
 const validBody = {
   brand: "Volkswagen",
   model: "Golf",
+  name: "Polo 6N1",
   year: 2018,
   engine: "2.0 TDI",
   fuelType: "diesel",
@@ -40,7 +41,7 @@ describe("POST /api/lookup/prepare", () => {
     const response = await POST(buildRequest(validBody));
 
     expect(serverApiFetchMock).toHaveBeenCalledWith(
-      "/v1/lookups?brand=Volkswagen&model=Golf&year=2018&engine=2.0+TDI&fuelType=diesel",
+      "/v1/lookups?brand=Volkswagen&model=Golf&name=Polo+6N1&year=2018&engine=2.0+TDI&fuelType=diesel",
       { headers: { "x-turnstile-token": "token-abc" } }
     );
     expect(response.status).toBe(200);
@@ -55,7 +56,7 @@ describe("POST /api/lookup/prepare", () => {
     await POST(buildRequest({ ...validBody, doors: 5, language: "pt-PT" }));
 
     expect(serverApiFetchMock).toHaveBeenCalledWith(
-      "/v1/lookups?brand=Volkswagen&model=Golf&year=2018&engine=2.0+TDI&fuelType=diesel&doors=5&language=pt-PT",
+      "/v1/lookups?brand=Volkswagen&model=Golf&name=Polo+6N1&year=2018&engine=2.0+TDI&fuelType=diesel&doors=5&language=pt-PT",
       { headers: { "x-turnstile-token": "token-abc" } }
     );
   });
@@ -133,5 +134,16 @@ describe("POST /api/lookup/prepare", () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: "TURNSTILE_REQUIRED" });
     expect(serverApiFetchMock).not.toHaveBeenCalled();
+  });
+
+  it("omits name from the API query when it is not provided", async () => {
+    serverApiFetchMock.mockResolvedValue(new Response(null, { status: 200 }));
+
+    const response = await POST(
+      buildRequest({ ...validBody, name: undefined })
+    );
+
+    expect(response.status).toBe(200);
+    expect(serverApiFetchMock.mock.calls[0][0]).not.toContain("name=");
   });
 });
