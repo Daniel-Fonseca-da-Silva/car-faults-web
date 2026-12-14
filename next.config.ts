@@ -25,6 +25,25 @@ const nextConfig: NextConfig = {
   // next-intl/use-intl ship ESM-only builds; transpiling them lets
   // next/jest's SWC transform (rather than raw node) load them in tests.
   transpilePackages: ["next-intl", "use-intl"],
+  // Anti-clickjacking: no other site may embed these pages in a frame.
+  // X-Frame-Options covers older browsers; frame-ancestors is the modern rule.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=()",
+          },
+        ],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {
